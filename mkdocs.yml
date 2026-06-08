@@ -1,0 +1,149 @@
+# Project Information
+site_name: Enody Docs
+site_url: https://docs.enody.lighting/
+site_author: Enody Inc.
+site_description: Public documentation for EP01 and Enody lighting devices.
+
+# Repository
+repo_name: enodylighting/docs
+repo_url: https://github.com/enodylighting/docs
+
+# Copyright
+copyright: Copyright &copy; 2026 Enody Inc.
+
+# Configuration
+edit_uri: edit/main/docs/
+site_dir: build
+
+theme:
+  name: material
+  custom_dir: overrides
+  language: en
+  logo: assets/brand/logomark.svg
+  favicon: assets/brand/favicon.png
+  features:
+    - content.action.view
+    - content.code.copy
+    - content.tooltips
+    - navigation.footer
+    - navigation.indexes
+    - navigation.sections
+    - navigation.tabs
+    - navigation.top
+    - navigation.tracking
+    - search.highlight
+    - search.suggest
+    - toc.follow
+  palette:
+    - media: "(prefers-color-scheme)"
+      scheme: default
+      primary: black
+      accent: amber
+      toggle:
+        icon: material/brightness-auto
+        name: Switch to light mode
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: black
+      accent: amber
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: black
+      accent: amber
+      toggle:
+        icon: material/brightness-4
+        name: Switch to system preference
+
+plugins:
+  - search
+
+extra:
+  social:
+    - icon: fontawesome/brands/x-twitter
+      link: https://x.com/enodylighting
+    - icon: fontawesome/brands/github
+      link: https://github.com/enodylighting
+    - icon: fontawesome/brands/python
+      link: https://pypi.org/project/enody/
+    - icon: fontawesome/brands/rust
+      link: https://crates.io/crates/enody
+    - icon: fontawesome/brands/npm
+      link: https://www.npmjs.com/package/@enody/enody
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - footnotes
+  - md_in_html
+  - pymdownx.blocks.caption
+  - pymdownx.details
+  - pymdownx.highlight:
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.magiclink
+  - pymdownx.snippets
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - toc:
+      permalink: "#"
+
+validation:
+  nav:
+    omitted_files: warn
+  links:
+    anchors: warn
+    absolute_links: info
+    unrecognized_links: warn
+
+extra_css:
+  - assets/stylesheets/extra.css
+
+# Page tree
+nav:
+  - Home: index.md
+  - Getting Started:
+      - Using EP01: getting-started/using-ep01.md
+      - Platform Overview: getting-started/platform-overview.md
+      - Future of Enody: getting-started/future-of-enody.md
+  - EP01 Setup:
+      - Overview: ep01-setup/index.md
+      - What You Need: ep01-setup/requirements.md
+      - Connect Over USB: ep01-setup/connect.md
+      - Update Firmware: ep01-setup/firmware.md
+      - Color Presets: ep01-setup/presets.md
+      - Connect to WiFi: ep01-setup/wifi.md
+      - Troubleshooting: ep01-setup/troubleshooting.md
+  - Developer:
+      - Quickstart: developer/quickstart.md
+      - Install and Prerequisites: developer/install.md
+      - EP01:
+          - Overview: developer/ep01/index.md
+          - USB Setup: developer/ep01/usb.md
+          - WiFi Setup and Pairing: developer/ep01/wifi.md
+          - Update Firmware: developer/ep01/update.md
+          - Firmware Versions: developer/ep01/firmware.md
+          - Troubleshooting: developer/ep01/troubleshooting.md
+      - SDK:
+          - Rust: developer/sdk/rust.md
+          - Python: developer/sdk/python.md
+          - JavaScript: developer/sdk/javascript.md
+          - CLI Reference: developer/sdk/cli.md
+          - Data Model: developer/sdk/data-model.md
+      - Examples:
+          - Read a Device: developer/examples/read-device.md
+          - Control Light: developer/examples/control-light.md
+          - Optimize a Spectrum: developer/examples/optimize-spectrum.md
+      - Reference:
+          - API Summary: developer/reference/api.md
+          - Data Formats: developer/reference/data-formats.md
+          - Security and Tokens: developer/reference/security.md
+  - Light Science:
+      - Spectral Tuning: light-science/spectral-tuning.md
+      - Spectral Data: light-science/spectral-data.md
+      - Optimization: light-science/optimization.md
