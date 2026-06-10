@@ -16,6 +16,41 @@ for a specific EP01.
 
 ## Version history
 
+### v0.2.2
+
+`v0.2.2` adds the sensor data streaming support used by the configuration tool
+and developer diagnostics.
+
+Highlights:
+
+- Adds configurable sensor data streams through the public runtime settings
+  path.
+- Adds live FDC1004 capacitive sensor sample batches for touch-sensing
+  diagnostics.
+
+Use this version line when you need the configuration tool's **Touch Sensor
+Data** panel or host tooling that subscribes to EP01 sensor streams.
+
+Notes:
+
+This API is not finalized yet, so SDK support is limited while the API 
+is finalized.
+
+### v0.2.1
+
+`v0.2.1` adds current-state reporting across the public EP01 hierarchy.
+
+Highlights:
+
+- Adds fixture, source, and emitter state commands and responses.
+- Reports fixture and source target configuration plus target flux.
+- Reports emitter target relative flux for each emitter.
+- Improves command/response correlation for USB and WiFi clients so host tools
+  can match responses to the commands that produced them.
+
+Use this version line when host tooling needs to inspect EP01's current fixture,
+source, or emitter state after display, animation, or direct emitter commands.
+
 ### v0.2.0
 
 `v0.2.0` is the first EP01 firmware line focused on WiFi interaction.
