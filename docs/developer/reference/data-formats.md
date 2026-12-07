@@ -7,8 +7,8 @@
 ```json
 {
   "host": {
-    "identifier": "uuid-string",
-    "version": "0.2.0"
+    "version": {"major": 0, "minor": 3, "patch": 0},
+    "identifier": "uuid-string"
   },
   "fixtures": [
     {
@@ -19,10 +19,12 @@
           "emitters": [
             {
               "identifier": "uuid-string",
-              "spectral_data": [
-                {"wavelength": 380.0, "measurement": 0.0},
-                {"wavelength": 381.0, "measurement": 0.001}
-              ]
+              "spectral_data": {
+                "samples": [
+                  {"wavelength": 380.0, "measurement": 0.0},
+                  {"wavelength": 381.0, "measurement": 0.001}
+                ]
+              }
             }
           ]
         }
@@ -32,9 +34,12 @@
 }
 ```
 
-Rust tools can use this export as a reproducible offline input. The Python and
-JavaScript sample fixtures use the same nested fixture, source, emitter, and
-spectral sample shape.
+`version` is the firmware version the host reports. Rust tools can use this
+export as a reproducible offline input. The sample fixture bundled with the
+Python and JavaScript packages uses the same fixture, source, and emitter
+nesting and the same sample fields, but it holds one fixture without the `host`
+wrapper, and each emitter's `spectral_data` is a plain list of samples rather
+than an object with `samples`.
 
 ## Token store JSON
 
