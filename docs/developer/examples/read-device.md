@@ -43,8 +43,13 @@ async fn main() -> Result<(), enody::Error> {
 Example output shape:
 
 ```text
-Host 00000000-0000-0000-0000-000000000000 v0.2.0
+Host 00000000-0000-0000-0000-000000000000 v0.3.0
   Fixture 00000000-0000-0000-0000-000000000000
     Source 00000000-0000-0000-0000-000000000000
       Emitter 00000000-0000-0000-0000-000000000000
 ```
+
+The SDK talks to EP01 firmware 0.3.0 and later. An older device still reports
+its identifier and version, so the `Host` line prints, but `host.fixtures()`
+then fails with `enody::Error::Outdated`. `enody list` and `enody info` name
+such a device; update it over USB with `enody update`.

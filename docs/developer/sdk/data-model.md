@@ -34,6 +34,10 @@ Common methods:
 - `is_connected()`
 - `enable_logging()`
 - `generate_token()`
+- `subscribe(filter)`
+- `unsubscribe(filter)`
+- `unsubscribe_all()`
+- `subscriptions()`
 
 ## Host
 
@@ -47,6 +51,10 @@ Common methods:
 - `wifi_scan()`
 - `wifi_join(ssid, password)`
 
+`version()` is the firmware version the host reports. The 0.3.0 SDKs talk to
+firmware 0.3.0 and later. Against older firmware, `host()` still answers so you
+can read `version()`, and every other command fails as outdated.
+
 ## Fixture
 
 A fixture is an addressable light output unit.
@@ -56,6 +64,8 @@ Common methods:
 - `identifier()`
 - `sources()`
 - `display(configuration, flux)`
+- `state()` in Rust and JavaScript
+- `transition(transition)`
 
 ## Source
 
@@ -66,6 +76,8 @@ Common methods:
 - `identifier()`
 - `emitters()`
 - `display(configuration, flux)`
+- `state()` in Rust and JavaScript
+- `transition(transition)`
 - `tensor()` in Python
 - `tensor()` in JavaScript
 - `plot_emitter_spectral_distributions()` in Python
@@ -95,3 +107,28 @@ use enody::message::{Configuration, Flux};
 let configuration = Configuration::Blackbody(2700.0);
 let flux = Flux::Relative(0.8);
 ```
+
+A transition pairs a target state (a configuration and a flux) with an
+interpolation method. The device runs it on its own from a single command.
+Linear is the only method:
+
+```rust
+use enody::message::{Configuration, FixtureState, Flux, Transition, TransitionMethod};
+use std::time::Duration;
+
+let transition = Transition {
+    target: FixtureState::new(Configuration::Blackbody(2700.0), Flux::Relative(0.4)),
+    method: TransitionMethod::Linear(Duration::from_secs(2)),
+};
+```
+
+## Events and subjects
+
+Every event has a dot-separated subject under `dev.enody.event`. A runtime
+subscribes with NATS-style patterns, in which `*` matches one token and a final
+`>` matches the rest. EP01 pushes the state each fixture shows
+(`dev.enody.event.fixture.state`) and touch gestures
+(`dev.enody.event.runtime.gesture.tap`, `.hold` and `.hold-end`) to a connection
+that subscribes to them; tap and hold events carry the number of taps. Pushed
+events arrive through `next_message()` in Rust, `next_event()` in Python, and
+`onEvent()` in JavaScript.

@@ -1,8 +1,8 @@
 # API summary
 
 This page is a quick public API map for the current public SDKs. The Rust SDK is
-the core SDK and CLI surface. Python bindings use the same 0.2.x model, and the
-JavaScript SDK currently uses the 0.1.x line.
+the core SDK and CLI surface. The Python bindings and the JavaScript SDK follow
+the same 0.3.0 model. The 0.3.0 SDKs talk to EP01 firmware 0.3.0 and later.
 
 Authoritative package and source locations:
 
@@ -27,6 +27,7 @@ camelCase for several equivalent methods.
 | `Chromaticity` | CIE 1931 `(x, y)` coordinate. |
 | `SpectralSample` | Wavelength and measurement pair. |
 | `SpectralData` | Collection of spectral samples. |
+| `Transition` | Target configuration and flux plus a linear duration for a timed fixture or source transition. |
 | `Token` | WiFi authorization token in Rust and Python; JavaScript exposes token generation and codec helpers. |
 | `TokenStore` | Load, save, and upsert WiFi tokens in Rust and Python. |
 
@@ -43,17 +44,34 @@ camelCase for several equivalent methods.
 
 | Type | Key methods |
 | --- | --- |
-| `Runtime` | `host()`, `connect()`, `disconnect()`, `is_connected()`, `enable_logging()`, `generate_token()` |
+| `Runtime` | `host()`, `connect()`, `disconnect()`, `is_connected()`, `enable_logging()`, `generate_token()`, `subscribe()`, `unsubscribe()`, `unsubscribe_all()`, `subscriptions()` |
 | `Host` | `identifier()`, `version()`, `fixtures()`, `wifi_scan()`, `wifi_join()` |
-| `Fixture` | `identifier()`, `sources()`, `display()` |
-| `Source` | `identifier()`, `emitters()`, `display()`, `tensor()` |
+| `Fixture` | `identifier()`, `sources()`, `display()`, `state()`, `transition()` |
+| `Source` | `identifier()`, `emitters()`, `display()`, `state()`, `transition()`, `tensor()` |
 | `Emitter` | `identifier()`, `spectral_data()`, `set_flux()`, `tensor()` |
+
+`state()` is in Rust and JavaScript. Against firmware older than 0.3.0,
+`host()` still answers and every other command fails as outdated:
+`enody::Error::Outdated` in Rust, `OutdatedError` in JavaScript.
+
+## Events
+
+Subscriptions take NATS-style subject patterns: `*` matches one token and a
+final `>` matches the rest. Pushed events arrive through `next_message()` in
+Rust, `next_event()` in Python, and `onEvent()` in JavaScript.
+
+| Subject | Pushed event |
+| --- | --- |
+| `dev.enody.event.fixture.state` | The state a fixture shows: the current one on subscribing, then each new one at once, and periodically while it changes. |
+| `dev.enody.event.runtime.gesture.tap` | `Tap(n)`: `n` taps in a row. |
+| `dev.enody.event.runtime.gesture.hold` | `Hold(n)`: `n` taps in a row, the last one held. |
+| `dev.enody.event.runtime.gesture.hold-end` | `HoldEnd`: the end of a hold. |
 
 ## Update
 
 | Type | Key methods |
 | --- | --- |
-| `EP01UpdateTarget` | `attached()`, `info()`, `available_firmware()`, `update_available()`, `update_device()` |
+| `UpdateTarget` | `attached()`, `info()`, `available_firmware()`, `update_available()`, `update_device()` |
 
 Python and JavaScript bindings expose equivalent update flows with their native
 method naming.

@@ -19,7 +19,9 @@ Light quality can be discussed in three broad categories:
 - Spatial distribution: where light goes in the environment.
 
 The first public SDKs focus most heavily on spectral composition and device
-control. The platform is designed to grow without changing the core hierarchy.
+control. For temporal behavior, fixtures and sources can run timed linear
+transitions, such as slow fades, on the device itself. The platform is designed
+to grow without changing the core hierarchy.
 
 ## Blackbody targets
 
@@ -35,10 +37,18 @@ fixture
 
 ## Chromaticity targets
 
-Chromaticity targets use CIE 1931 `(x, y)` coordinates:
+Chromaticity targets use CIE 1931 `(x, y)` coordinates. In Rust,
+`Configuration::Chromatic` takes an `enody::message::Chromaticity`; this one
+targets `(0.3127, 0.3290)`:
 
-Use the SDK's chromaticity configuration type when you need to target a specific
-CIE 1931 coordinate such as `(0.3127, 0.3290)`.
+```rust
+fixture
+    .display(
+        Configuration::Chromatic(Chromaticity { x: 0.3127, y: 0.3290 }),
+        Flux::Relative(0.8),
+    )
+    .await?;
+```
 
 Chromaticity is useful for matching a perceived color point. Spectral tuning
 goes further by considering the shape of the whole spectral distribution.
