@@ -38,8 +38,30 @@ console.log(`Host ${host.identifier()} (v${host.versionString})`);
 
 In browser apps, `UsbEnvironment.runtimes()` uses WebSerial. If the page has no
 previously granted ports, the SDK can prompt the user to pick an EP01 serial
-device. In Node.js, set `ENODY_PORT` when you need to target a specific serial
-port.
+device. In Node.js, `runtimes()` connects to every matching serial port; call
+`runtimes({ path })` to target a specific one. `ENODY_PORT` names the port only
+when the Node backend picks one itself, as `Runtime.connect()` does when given
+no port.
+
+## Firmware versions
+
+The SDK speaks the protocol of EP01 firmware 0.3.0 and later
+(`FIRMWARE_VERSION_MIN`). A connection asks Host Info first, which every firmware
+answers, so `runtime.version()` reports what an older host runs. Every other
+command to a host below 0.3.0 fails with `OutdatedError`, whose `version` is the
+version the host runs. Update such a host first; see [Update EP01](#update-ep01).
+
+```js
+import { FIRMWARE_VERSION_MIN, UpdateTarget } from '@enody/enody';
+
+if (runtime.version().compare(FIRMWARE_VERSION_MIN) < 0) {
+  const target = await UpdateTarget.fromRuntime(runtime);
+  const version = await target.recommendedFirmware();
+  if (version) {
+    await target.updateDevice(version);
+  }
+}
+```
 
 ## Traverse fixtures, sources, and emitters
 
@@ -82,6 +104,22 @@ await fixture.setChromaticity(0.3127, 0.3290, 0.5);
 await fixture.setManual(1.0);
 ```
 
+## Timed transitions
+
+```js
+import { Configuration, Flux, Transition } from '@enody/enody';
+
+const current = await fixture.state();
+const ended = await fixture.transition(Transition.linear(
+  { configuration: Configuration.blackbody(2700), flux: Flux.relative(0.4) },
+  1500,
+));
+```
+
+`Transition.linear()` takes its duration in milliseconds. `state()` returns the
+target state, `{ configuration, flux }`, and `transition()` resolves with the
+state the transition ended in. Sources have the same methods.
+
 ## Manual emitter control
 
 ```js
@@ -96,6 +134,28 @@ for (const emitter of await source.emitters()) {
 await fixture.display(Configuration.manual(), Flux.relative(1.0));
 ```
 
+## Subscribe to events
+
+```js
+import { Subjects, eventSubject } from '@enody/enody';
+
+await runtime.unsubscribeAll();
+runtime.onEvent((message) => {
+  console.log(eventSubject(message.event), message.event);
+});
+await runtime.subscribe(Subjects.fixtureState);
+await runtime.subscribe(Subjects.gestures);
+```
+
+Firmware pushes events to a connection that subscribes with a subject filter:
+`*` matches one token and a final `>` the rest. `Subjects` names the ones it
+pushes: `fixtureState`, `gestures`, and `internal`. Pushed events reach the
+listeners passed to `runtime.onEvent()`, which returns a function that removes
+its listener. Touch gestures arrive as `tap` and `hold` events whose `taps` is
+the number of taps in a row, the last one held for `hold`, and a `holdEnd` event
+ends the hold. A USB subscription lasts until it is removed or the fixture
+restarts, so start with `unsubscribeAll()`.
+
 ## WiFi setup
 
 WiFi setup runs over an already trusted USB or WebSerial connection:
@@ -107,8 +167,10 @@ console.log(networks.map((network) => network.network?.ssid));
 await host.wifiJoin('Studio WiFi', 'network-password');
 ```
 
-Pass an empty password for open networks. Lower-level `networkScan()` and
-`networkJoin()` helpers are also exported for non-WiFi network variants.
+Pass an empty password for open networks. The lower-level
+`networkScan(networkInterface, filters)` and
+`networkJoin(networkInterface, network, credentials)` take the
+`NetworkInterface` to use, and `networkInterfaces()` lists the ones a host has.
 
 ## Runtime settings and presets
 
@@ -134,7 +196,8 @@ const environment = new UsbEnvironment({ logger: console });
 ```
 
 Command timeouts reject with `code: 'ENODY_COMMAND_TIMEOUT'`. Device errors
-include `deviceError` and `command` fields for application-level handling.
+include `deviceError` (`{ type, name }`, with `ErrorType` naming the types) and
+`command` fields for application-level handling.
 
 ## Work with sample data
 
@@ -191,27 +254,47 @@ optimizer.step();
 import { UpdateTarget } from '@enody/enody';
 
 const [target] = await UpdateTarget.discover();
-const versions = await target.availableFirmware();
+const version = await target.recommendedFirmware();
 
-await target.updateDevice(versions[0], {
-  onLog: console.log,
-  verify: true,
-});
+if (version) {
+  await target.updateDevice(version, {
+    onLog: console.log,
+  });
+}
 ```
 
-By default, updater helpers fetch manifests from
-`https://firmware.enody.lighting`. In local development, pass `baseUrl` to point
-at a firmware proxy.
+`recommendedFirmware()` is the newest offered version when it is newer than the
+host runs, and `null` otherwise. `availableFirmware()` lists the offered
+versions, newest first, and `updateDevice()` writes any of them. It downloads
+every region and checks its length and SHA-256 against the offer before writing
+anything, then waits for the host to come back running that version.
+
+A host below 0.3.0 asked for a later version takes 0.3.0 first, which moves its
+settings. `updatePlan(version)` lists the versions `updateDevice(version)` writes,
+in order, and `onProgress(index, written, total)` counts their regions in that
+order.
+
+By default, the updater reads the versions offered to each host from
+`https://api.enody.lighting`. When the API answers other than 200, the call fails
+with `FirmwareApiError`, which carries the HTTP `status`, the refusal's
+`problemType`, and any `retryAfter` seconds. In local development, pass `apiUrl`
+to point at a stand-in such as a local proxy:
+
+```js
+const [target] = await UpdateTarget.discover({ apiUrl: 'http://localhost:8080' });
+```
 
 ## API overview
 
 Primary exports include:
 
 - `UsbEnvironment`, `Runtime`, `Host`, `Fixture`, `Source`, `Emitter`
-- `Configuration`, `Flux`, `Version`
-- `Network`, `NetworkCredentials`, `WifiAuth`, `WifiNetwork`
+- `Configuration`, `Flux`, `Transition`, `Version`, `FIRMWARE_VERSION_MIN`, `OutdatedError`
+- `Network`, `NetworkCredentials`, `NetworkInterface`, `WifiAuth`, `WifiNetwork`
+- `Subjects`, `eventSubject`, `subjectMatches`
+- `ErrorType`, `errorTypeName`, `describeCommand`
 - `sampleFixture`, `sampleSource`, `sampleEmitter`
 - `SpectralOptimizer`, `GPUCompute`, `computeChromaticity`, `computeSSI`
-- `UpdateTarget`, `ESPFlasher`
-- `CONFIGURATION_PRESETS_KEY`, `SENSOR_DATA_STREAMS_KEY`
+- `UpdateTarget`, `FirmwareApiError`, `NOT_FOUND_PROBLEM`, `ESPFlasher`
+- `CONFIGURATION_PRESETS_KEY`
 
