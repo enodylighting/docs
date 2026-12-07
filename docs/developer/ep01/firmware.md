@@ -16,6 +16,37 @@ for a specific EP01.
 
 ## Version history
 
+### v0.3.0
+
+`v0.3.0` changes the protocol between EP01 and host software and adds pushed
+events.
+
+Highlights:
+
+- Gives every command and event a subject, so a client can subscribe to the
+  events it needs with subject filters.
+- Pushes fixture state to subscribers: the current state when a subscription
+  starts, then each change.
+- Pushes touch gestures as events: tap, hold, and hold end, each with its tap
+  count.
+- Keeps up to 16 WiFi tokens. Once every slot is taken, pairing another client
+  fails until tokens are revoked over USB.
+- Moves the settings earlier firmware stored into a new layout.
+
+Notes:
+
+- SDKs and CLIs older than 0.3.0 cannot control `v0.3.0`. The 0.3.x SDKs and
+  CLI talk only to firmware `v0.3.0` and later, and refuse older firmware with
+  a message to update it with `enody update`.
+- A device on firmware older than `v0.3.0` that is updated to a later version
+  installs `v0.3.0` first. See [Update firmware](update.md#through-v030).
+
+### v0.2.3 to v0.2.5
+
+`v0.2.3` adds timed transitions that run on EP01, which the SDKs expose as
+their Transition API. `v0.2.4` and `v0.2.5` make USB connections more reliable
+as host software connects and disconnects.
+
 ### v0.2.2
 
 `v0.2.2` adds the sensor data streaming support used by the configuration tool
@@ -93,22 +124,28 @@ The supported public update path is:
 enody update
 ```
 
-The update command asks the selected device which public firmware versions are
-available, presents those versions to the user, applies the selected version,
-and verifies that the host responds after updating.
+The update command asks `api.enody.lighting` which firmware versions are offered
+for the selected device, presents those versions, applies the selected version,
+and verifies that the device comes back running it. The
+[configuration tool](https://config.enody.lighting/) and each SDK's
+`UpdateTarget` read the same offers.
 
 These docs do not hard-code private release artifacts. If a firmware version is
 not listed by `enody update` for your device, it is not part of the public update
 path for that device.
 
+Use `enody` 0.3.0 or later. Earlier versions of `enody update` list `0.3.0` but
+stop before writing anything, with
+`STOP: firmware 0.3.0 and later need a newer enody CLI.`
+
 ## Compatibility matrix
 
 | Component | Public version line | Notes |
 | --- | --- | --- |
-| Rust SDK and CLI | `enody` 0.2.x | Core public message model plus host-side remote USB, WiFi, update, token store, spectral export, and CLI support behind default features. |
-| Python bindings | `enody` 0.2.x | Wraps the Rust core and adds Python-oriented JSON, plotting, and optimization helpers. |
-| JavaScript SDK | `@enody/enody` 0.1.x | Includes browser and Node.js USB discovery, WebSerial/serial control, WiFi setup helpers, sample data, optimization helpers, and EP01 update support. |
-| EP01 firmware | Versions listed by `enody update` | Use versions offered for the selected host. |
+| Rust SDK and CLI | `enody` 0.3.x | Core public message model plus host-side remote USB, WiFi, event subscription, update, token store, spectral export, and CLI support behind default features. |
+| Python bindings | `enody` 0.3.x | Wraps the Rust core and adds Python-oriented JSON, plotting, and optimization helpers. |
+| JavaScript SDK | `@enody/enody` 0.3.x | Includes browser and Node.js USB discovery, WebSerial/serial control, WiFi setup helpers, event subscription, sample data, optimization helpers, and EP01 update support. |
+| EP01 firmware | `v0.3.0` and later | The 0.3.x SDKs and CLI need firmware `v0.3.0` or later. Update older firmware with `enody update`, using the versions offered for the selected host. |
 
 ## Recovery
 
