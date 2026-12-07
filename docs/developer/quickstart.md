@@ -18,7 +18,7 @@ For application development, add the Rust crate to your project:
 
 ```toml
 [dependencies]
-enody = "0.2.1"
+enody = "0.3"
 tokio = { version = "1.52.3", features = ["full"] }
 ```
 
@@ -50,8 +50,10 @@ Example output:
 
 ```text
 Device 00000000-0000-0000-0000-000000000000
-    Version: 0.2.0
+    Version: 0.3.0
 ```
+
+The 0.3.0 CLI and SDKs work with EP01 firmware 0.3.0 and newer. If EP01 runs older firmware, the CLI says so and asks you to update it with `enody update`.
 
 ## Update EP01
 
@@ -59,7 +61,7 @@ Device 00000000-0000-0000-0000-000000000000
 enody update
 ```
 
-The update command discovers attached EP01 devices, lists available firmware versions for the selected device, asks for confirmation, and verifies the device after the update.
+The update command discovers attached EP01 devices, lists the firmware versions offered for the device you select, writes the version you pick, and checks that the device comes back running it.
 
 See [Update Firmware](ep01/update.md) for offline image updates and safety
 notes.

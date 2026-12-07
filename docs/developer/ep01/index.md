@@ -30,10 +30,14 @@ UsbEnvironment or WifiEnvironment
 | List connected EP01 devices | `enody list` |
 | Inspect hierarchy | `enody info` |
 | Update firmware | `enody update` |
-| Scan WiFi through USB | `enody wifi-scan` |
 | Join WiFi and save a token | `enody wifi-setup` |
 | Generate a WiFi token over WiFi | `enody wifi-generate-token` |
+| Watch fixture state and touch gestures | `enody subscribe` |
 | Export emitter spectral data | `enody download-spectral-data` |
+
+The 0.3.0 CLI and SDKs work with EP01 firmware 0.3.0 and newer. Run
+`enody update` to bring older firmware up to date; see
+[Update Firmware](update.md).
 
 ## Public control modes
 
@@ -42,10 +46,10 @@ The Rust SDK exposes these display configurations:
 | Configuration | Rust form | Meaning |
 | --- | --- | --- |
 | Blackbody | `Configuration::Blackbody(cct)` | Target a blackbody color temperature. |
-| Chromatic | `Configuration` with a CIE 1931 `Chromaticity` target | Target a CIE 1931 chromaticity coordinate. |
+| Chromatic | `Configuration::Chromatic(Chromaticity { x, y })` | Target a CIE 1931 chromaticity coordinate. |
 | Manual | `Configuration::Manual` | Use per-emitter flux values set by the host. |
-| Flux | `Configuration` with flux intent | Adjust flux without changing configuration intent. |
-| Spectral | `Configuration` with spectral intent | Reserved for spectral control workflows exposed by SDK support. |
+| Flux | `Configuration::Flux` | Adjust flux without changing configuration intent. |
+| Spectral | `Configuration::Spectral` | Reserved for spectral control workflows exposed by SDK support. |
 
 ## What these docs do not cover
 

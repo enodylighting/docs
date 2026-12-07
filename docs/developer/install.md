@@ -18,11 +18,14 @@ Install the CLI:
 cargo install enody
 ```
 
+On Linux, building the CLI also needs `pkg-config` and the udev development
+headers (`sudo apt install pkg-config libudev-dev` on Debian / Ubuntu).
+
 Add the SDK to a Rust application:
 
 ```toml
 [dependencies]
-enody = "0.2.1"
+enody = "0.3"
 tokio = { version = "1", features = ["full"] }
 ```
 
@@ -39,7 +42,16 @@ adds Python-oriented plotting, JSON, and tinygrad helpers.
 pip install enody
 ```
 
-The package declares Python `>=3.8`.
+Plotting, color science, and tinygrad optimization need the `science` extra,
+which adds `matplotlib`, `colour-science`, and `tinygrad`:
+
+```bash
+pip install "enody[science]"
+```
+
+The package declares Python `>=3.8`. It also installs its own `enody` command,
+with fewer commands than the Rust CLI. If both are installed, the one first on
+your `PATH` runs; the [CLI Reference](sdk/cli.md) covers the Rust CLI.
 
 ## JavaScript SDK
 
@@ -86,6 +98,10 @@ USB device access requires `libusb` on most platforms.
 Linux users should also install the udev rule in [USB Setup](ep01/usb.md).
 
 ## EP01 compatibility
+
+The 0.3.0 SDKs and CLI work with EP01 firmware 0.3.0 and newer. A device on
+older firmware still reports its identifier and version, so the CLI can name it
+and `enody update` can update it over USB; other commands to it fail.
 
 Use the latest public Rust SDK and CLI version with the firmware versions
 offered by `enody update`. See [Firmware Versions](ep01/firmware.md) for the

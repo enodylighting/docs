@@ -49,6 +49,8 @@ enody monitor
 ```
 
 This enables SDK log forwarding for attached runtimes. Press `Ctrl+C` to stop.
+Device log lines pass through `RUST_LOG`, which shows only errors by default;
+run `RUST_LOG=info enody monitor` to see more.
 
 ## Rust discovery
 
@@ -68,3 +70,7 @@ async fn main() -> Result<(), enody::Error> {
     Ok(())
 }
 ```
+
+`runtime.host()` answers on every firmware version, so an application can find
+a device on firmware older than 0.3.0 and ask for an update. Other commands to
+such a device fail with `Error::Outdated`, which carries the version it runs.
