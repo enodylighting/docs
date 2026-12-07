@@ -8,7 +8,7 @@ confirm whether the sensor is functioning as intended.
 
 1. Open the [Enody configuration tool](https://config.enody.lighting) and connect your EP01 over via the USB-C port. The configuration tool must be opened in a WebSerial supporting browser, such as Mozilla Firefox or Google Chrome.
 ![Screenshot of the Enody configuration tool displaying an EP01 connection prompt](../assets/screenshots/configuration-tool_connect-ep01.png)
-2. If the firmware on your EP01 is not the most recent version, a prompt will display allowing you to update to the most recent firmware. Your EP01 must be running firmware `v0.2.2` or newer to troubleshoot touch sensing.
+2. If a newer firmware version is offered for your EP01, the tool asks you to [update it](firmware.md) first. Your EP01 must be running firmware `v0.3.0` or newer to troubleshoot touch sensing.
 ![Screenshot of the Enody configuration tool displaying a firmware update prompt](../assets/screenshots/configuration-tool_firmware-update.png)
 3. Scroll down to the **Touch Sensor Data** section of the configuration tool.
 ![Screenshot of the Enody configuration tool displaying the touch sensor data section](../assets/screenshots/configuration-tool_touch-sensor-data.png)
