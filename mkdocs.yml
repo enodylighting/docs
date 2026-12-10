@@ -19,6 +19,7 @@ theme:
   name: material
   custom_dir: overrides
   language: en
+  font: false
   logo: assets/brand/logomark.svg
   favicon: assets/brand/favicon.png
   features:
@@ -84,7 +85,9 @@ markdown_extensions:
       pygments_lang_class: true
   - pymdownx.inlinehilite
   - pymdownx.magiclink
-  - pymdownx.snippets
+  - pymdownx.snippets:
+      base_path: ["docs"]
+      restrict_base_path: true
   - pymdownx.superfences
   - pymdownx.tabbed:
       alternate_style: true
