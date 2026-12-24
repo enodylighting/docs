@@ -138,6 +138,8 @@ nav:
           - JavaScript: developer/sdk/javascript.md
           - CLI Reference: developer/sdk/cli.md
           - Data Model: developer/sdk/data-model.md
+      - Web API:
+          - Sunrise and Sunset: developer/web-api/sun.md
       - Examples:
           - Read a Device: developer/examples/read-device.md
           - Control Light: developer/examples/control-light.md
